@@ -1,186 +1,387 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AI-Based Smart Traffic Monitoring System</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="/css/style.css">
+    <title>TRAFFIQ AI - AI-Based Smart Traffic Monitoring And Management System</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='5' fill='%23111a2b' stroke='%233b82f6' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='3.5' fill='%23ef4444'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23f59e0b'/%3E%3Ccircle cx='16' cy='23' r='3.5' fill='%2322c55e'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/dashboard.js" defer></script>
 </head>
 
 <body>
-        <div class="demo-bar">DEMO / SIMULATION - this prototype does not issue legal challans</div>
     <header class="topbar">
-        <div class="brand">
-            <div class="brand-mark"></div>
-            <div>
-                <h1>AI-Based Smart Traffic Monitoring System</h1>
-                <p>Real-time vehicle detection, density analysis and adaptive signal control</p>
+        <div class="topbar-inner">
+            <div class="brand">
+                <svg class="brand-logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                    <rect x="7" y="2" width="18" height="28" rx="5" fill="#16223a" stroke="#3b82f6"
+                        stroke-width="1.75" />
+                    <circle cx="16" cy="9" r="3.2" fill="#ef4444" />
+                    <circle cx="16" cy="16" r="3.2" fill="#f59e0b" />
+                    <circle cx="16" cy="23" r="3.2" fill="#22c55e" />
+                </svg>
+                <div class="brand-text">
+                    <span class="wordmark">TRAFFIQ AI</span>
+                    <span class="subtitle">AI-Based Smart Traffic Monitoring And Management System</span>
+                </div>
             </div>
-        </div>
-        <div class="top-info">
-            <span id="conn" class="badge badge-wait">Connecting ...</span>
-            <span id="fps" class="muted">-- FPS</span>
-            <span id="videoTime" class="muted"></span>
+
+            <div class="topbar-meta">
+                <span id="mock-badge" class="badge badge-mock hidden">MOCK DATA</span>
+                <div id="conn-badge" class="badge badge-loading" aria-live="polite">
+                    <span id="conn-spinner" class="spinner" aria-hidden="true"></span>
+                    <span id="conn-text">Loading...</span>
+                </div>
+                <span id="meta-fps" class="meta-chip tabular-nums">-- FPS</span>
+                <span id="meta-video" class="meta-chip tabular-nums">-- - -- s - round 1</span>
+                <button id="focus-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false"
+                    title="Toggle Focus mode (F)">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                        aria-hidden="true">
+                        <path
+                            d="M3 7V4a1 1 0 0 1 1-1h3M13 3h3a1 1 0 0 1 1 1v3M17 13v3a1 1 0 0 1-1 1h-3M7 17H4a1 1 0 0 1-1-1v-3" />
+                    </svg>
+                    <span id="focus-btn-label">Focus mode</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <div id="emergencyBanner" class="banner hidden">
-        <strong>EMERGENCY VEHICLE</strong> <span id="bannerText"></span>
+    <div class="demo-banner" role="note">
+        <span>DEMO / SIMULATION - this prototype does not issue legal challans</span>
+        <span class="shortcut-hint">Shortcuts: E / V / F</span>
     </div>
 
-    <main class="layout">
-        <section class="panel">
-            <h2>Live traffic feed</h2>
-                <div class="feed-box">
-                    <img id="feed" src="/video_feed" alt="Live annotated traffic video">
+    <div id="error-banner" class="alert-banner alert-banner-error hidden" role="alert">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd"
+                d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-.75-11.5a.75.75 0 0 1 1.5 0v4.5a.75.75 0 0 1-1.5 0v-4.5Zm.75 7.75a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                clip-rule="evenodd" />
+        </svg>
+        <span id="error-banner-text">Backend error</span>
+    </div>
+
+    <div id="emergency-banner" class="alert-banner alert-banner-emergency hidden" role="alert">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path
+                d="M10 2a1 1 0 0 1 1 1v1.06a6 6 0 0 1 4.94 4.94H17a1 1 0 1 1 0 2h-1.06A6 6 0 0 1 11 15.94V17a1 1 0 1 1-2 0v-1.06A6 6 0 0 1 4.06 11H3a1 1 0 1 1 0-2h1.06A6 6 0 0 1 9 4.06V3a1 1 0 0 1 1-1Z" />
+        </svg>
+        <span id="emergency-banner-text">EMERGENCY PRIORITY ACTIVE - signal priority requested</span>
+    </div>
+
+    <main id="dashboard-root" class="container">
+        <section class="main-grid" aria-label="Live monitoring">
+            <!-- Left column: Portrait video feed -->
+            <article class="card feed-card">
+                <div class="card-head">
+                    <h2 class="card-label">Live traffic feed</h2>
+                    <span id="feed-status-tag" class="card-sublabel">9:16 Camera</span>
                 </div>
-                <p class="sub feed-note">CPU-only mode: every frame is analysed, so the video plays slower than real time.</p>
-        </section>
 
-        <div class="right">
-            <div class="cards">
-
-                <article class="card">
-                    <h3>Vehicles</h3>
-                    <div class="big" id="vTotal">0</div>
-                    <div class="sub">counted at the line</div>
-                    <div class="row"><span>In view now</span><b id="vLive">0</b></div>
-                    <div class="row"><span>Direction</span><b id="vDir">0 up / 0 down</b></div>
-                    <div id="typeBars" class="bars"></div>
-                </article>
-
-                <article class="card">
-                    <h3>Traffic density</h3>
-                    <span id="dStatus" class="chip chip-low">Low</span>
-                    <div class="gauge">
-                        <div class="gauge-fill" id="gFill"></div>
-                        <span class="mark" id="markLow"></span>
-                        <span class="mark" id="markHigh"></span>
+                <div class="feed-box">
+                    <img id="feed" alt="Live annotated traffic camera stream">
+                    <div id="feed-placeholder" class="feed-placeholder hidden" aria-label="Mock video feed placeholder">
+                        <svg viewBox="0 0 270 480" class="mock-svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#0f172a" />
+                                    <stop offset="100%" stop-color="#1e293b" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="270" height="480" fill="url(#roadGrad)" />
+                            <rect x="20" y="190" width="230" height="130" fill="rgba(34,211,238,0.12)" stroke="#22d3ee"
+                                stroke-width="1.5" stroke-dasharray="6 4" />
+                            <line x1="20" y1="265" x2="250" y2="265" stroke="#facc15" stroke-width="2.5" />
+                            <line x1="135" y1="0" x2="135" y2="480" stroke="rgba(226,232,240,0.22)" stroke-width="2"
+                                stroke-dasharray="14 14" />
+                            <rect x="52" y="120" width="44" height="62" rx="6" fill="none" stroke="#00c800"
+                                stroke-width="2" />
+                            <rect x="160" y="210" width="52" height="78" rx="6" fill="none" stroke="#ffa500"
+                                stroke-width="2" />
+                            <rect x="64" y="328" width="48" height="68" rx="6" fill="none" stroke="#0078ff"
+                                stroke-width="2" />
+                        </svg>
+                        <span class="mock-feed-label">SIMULATED PORTRAIT STREAM (MOCK)</span>
                     </div>
-                    <div class="sub" id="dValue">Road occupancy 0%</div>
-                    <div class="row"><span>Vehicles in monitored zone</span><b id="dRoi">0</b></div>
+                    <div id="feed-overlay" class="feed-overlay hidden">
+                        <span>Video feed unavailable - retrying</span>
+                    </div>
+                </div>
+
+                <p class="feed-caption">CPU-only mode: every frame is analysed, so the video plays slower than real
+                    time.</p>
+                <div class="feed-legend" aria-label="Overlay legend">
+                    <span class="legend-item"><span class="legend-swatch swatch-yellow"
+                            aria-hidden="true"></span>Counting line</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-cyan"
+                            aria-hidden="true"></span>Monitored zone</span>
+                </div>
+            </article>
+
+            <!-- Right column: 5 KPI cards -->
+            <div class="kpi-grid">
+                <!-- a) Vehicles -->
+                <article class="card kpi-card kpi-vehicles">
+                    <div class="card-head">
+                        <h2 class="card-label">Vehicles</h2>
+                        <span class="card-sublabel">Line Counter</span>
+                    </div>
+                    <div class="kpi-hero">
+                        <span id="veh-total" class="big-number tabular-nums">--</span>
+                        <span class="kpi-unit">counted at the line</span>
+                    </div>
+                    <div class="kpi-meta-lines tabular-nums">
+                        <p id="veh-in-view">In view now -- (avg --)</p>
+                        <p id="veh-direction">Direction -- up / -- down</p>
+                    </div>
+                    <div id="veh-bars" class="type-bars" aria-label="Vehicle breakdown by type">
+                        <p class="empty-inline">Waiting for vehicle counts...</p>
+                    </div>
                 </article>
 
-                <article class="card">
-                    <h3>Traffic signal</h3>
-                    <div class="signal">
-                        <div class="light"><i id="lampR"></i><i id="lampY"></i><i id="lampG"></i></div>
-                        <div>
-                            <div class="big" id="sCount">--</div>
-                            <div class="sub" id="sPhase">--</div>
+                <!-- b) Traffic density -->
+                <article class="card kpi-card kpi-density">
+                    <div class="card-head">
+                        <h2 class="card-label">Traffic density</h2>
+                        <span id="density-chip" class="status-chip chip-neutral">--</span>
+                    </div>
+                    <div class="kpi-hero">
+                        <span id="density-pct" class="big-number tabular-nums">--</span>
+                        <span class="kpi-unit">road occupancy</span>
+                    </div>
+
+                    <div class="gauge-wrap" aria-label="Occupancy gauge from 0 to 40 percent">
+                        <div class="gauge-track">
+                            <div id="density-gauge-fill" class="gauge-fill"></div>
+                            <span class="gauge-mark mark-13" title="Medium threshold: 13%"></span>
+                            <span class="gauge-mark mark-20" title="High threshold: 20%"></span>
+                        </div>
+                        <div class="gauge-scale tabular-nums">
+                            <span>0%</span>
+                            <span class="scale-13">13%</span>
+                            <span class="scale-20">20%</span>
+                            <span>40%</span>
                         </div>
                     </div>
-                    <div class="row"><span>Next green</span><b id="sNext">--</b></div>
-                    <div id="sPriority" class="tag tag-priority hidden"></div>
-                    <div id="sScale" class="sub"></div>
-                </article>
 
-                <article class="card">
-                    <h3>Emergency vehicles</h3>
-                    <div id="emState" class="state state-ok">No emergency vehicle</div>
-                    <ul id="emList" class="plain"></ul>
-                    <button id="simBtn" class="btn">Simulate emergency vehicle</button>
-                    <div class="sub">The button simulates a vehicle to demonstrate signal priority.</div>
-                </article>
-
-                <article class="card">
-                    <h3>Violations</h3>
-                    <div class="big" id="vioTotal">0</div>
-                    <div id="vioList" class="sub">No violations detected</div>
-                </article>
-
-            </div>
-
-            <div class="lower">
-                <section class="panel">
-                    <h2>Recent alerts</h2>
-                    <ul id="events"></ul>
-                </section>
-                <section class="panel">
-                    <h2>Traffic density, last 2 minutes</h2>
-                    <canvas id="chart"></canvas>
-                </section>
-            </div>
-
-                        <section class="panel" id="challanPanel">
-                            <div class="history-head">
-                                <h2>Demo e-challans (simulation, no legal value)</h2>
-                                <div class="downloads">
-                                    <select id="simType">
-                                        <option value="red_light">Red light</option>
-                                        <option value="over_speed">Over-speeding</option>
-                                        <option value="no_helmet">No helmet</option>
-                                        <option value="seat_belt">No seat belt</option>
-                                        <option value="mobile_phone">Mobile phone use</option>
-                                    </select>
-                                    <button id="simViolationBtn" class="btn">Simulate violation</button>
-                                    <a class="btn-link" href="/api/export/challans.csv">Download challans (CSV)</a>
-                                </div>
-                            </div>
-                            <p class="sub">Wrong-way and stopped vehicles are detected by the program (DETECTED). The other types are triggered
-                                with the button (SIMULATED). Plates are sample plates and amounts are sample amounts.</p>
-                            <div class="table-wrap">
-                                <table id="cTable">
-                                    <thead>
-                                        <tr>
-                                            <th>No.</th>
-                                            <th>Time</th>
-                                            <th>Violation</th>
-                                            <th>Source</th>
-                                            <th>Vehicle</th>
-                                            <th>Amount</th>
-                                            <th>Files</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </section>
-
-            <section class="panel history">
-                <div class="history-head">
-                    <h2>History and statistics (stored in the database)</h2>
-                    <div class="downloads">
-                        <a class="btn-link" href="/api/export/stats.csv">Download statistics (CSV)</a>
-                        <a class="btn-link" href="/api/export/events.csv">Download alerts (CSV)</a>
+                    <div class="kpi-meta-lines tabular-nums">
+                        <p id="density-occ-line">Road occupancy --</p>
+                        <p id="density-roi-line">Vehicles in monitored zone --</p>
                     </div>
-                </div>
+                </article>
 
-                <div class="stat-grid">
-                    <div class="stat"><span id="hSamples">0</span><small>records stored</small></div>
-                    <div class="stat"><span id="hCounted">0</span><small>vehicles counted (all rounds)</small></div>
-                    <div class="stat"><span id="hAvgOcc">0%</span><small>average road occupancy</small></div>
-                    <div class="stat"><span id="hPeak">0</span><small>most vehicles in view</small></div>
-                    <div class="stat"><span id="hEvents">0</span><small>alerts stored</small></div>
-                </div>
+                <!-- c) Traffic signal -->
+                <article class="card kpi-card kpi-signal">
+                    <div class="card-head">
+                        <h2 class="card-label">Traffic signal</h2>
+                        <span id="signal-speed" class="card-sublabel hidden">Demo speed: signal clock x1</span>
+                    </div>
+                    <div class="signal-layout">
+                        <div class="traffic-light" aria-label="Signal lamp status">
+                            <span id="lamp-red" class="lamp lamp-red" aria-hidden="true"></span>
+                            <span id="lamp-yellow" class="lamp lamp-yellow" aria-hidden="true"></span>
+                            <span id="lamp-green" class="lamp lamp-green" aria-hidden="true"></span>
+                        </div>
+                        <div class="signal-info">
+                            <div class="kpi-hero">
+                                <span id="signal-left" class="big-number tabular-nums">--</span>
+                                <span class="kpi-unit">seconds</span>
+                            </div>
+                            <p id="signal-phase-label" class="signal-phase">- phase</p>
+                            <p id="signal-next-green" class="kpi-sub tabular-nums">Next green lasts -- s</p>
+                            <p id="signal-priority-note" class="priority-tag hidden"></p>
+                        </div>
+                    </div>
+                </article>
 
-                <div class="share" id="hShare"></div>
-                <div class="share-legend" id="hLegend"></div>
+                <!-- d) Emergency vehicles -->
+                <article class="card kpi-card kpi-emergency">
+                    <div class="card-head">
+                        <h2 class="card-label">Emergency vehicles</h2>
+                        <span class="card-sublabel">Signal Priority</span>
+                    </div>
+                    <div id="emg-state-box" class="state-box state-ok">
+                        <span id="emg-state-text">No emergency vehicle</span>
+                    </div>
+                    <ul id="emg-detected-list" class="detected-list"></ul>
+                    <div class="card-actions">
+                        <button id="emg-btn" type="button" class="btn btn-danger">Simulate emergency vehicle</button>
+                    </div>
+                    <p class="helper-note">The button simulates a vehicle to demonstrate signal priority.</p>
+                </article>
 
-                <h3>Latest stored records</h3>
-                <div class="table-wrap">
-                    <table id="hTable">
-                        <thead>
-                            <tr>
-                                <th>Time</th>
-                                <th>In view</th>
-                                <th>Counted</th>
-                                <th>Density</th>
-                                <th>Signal</th>
-                                <th>Emergency</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <!-- e) Violations -->
+                <article class="card kpi-card kpi-violations">
+                    <div class="card-head">
+                        <h2 class="card-label">Violations</h2>
+                        <span class="card-sublabel">Rule Monitor</span>
+                    </div>
+                    <div class="kpi-hero">
+                        <span id="viol-total" class="big-number tabular-nums">--</span>
+                        <span class="kpi-unit">total detected</span>
+                    </div>
+                    <ul id="viol-list" class="viol-list tabular-nums">
+                        <li class="empty-inline">No violations detected</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- Middle row: Recent alerts + 2-minute density chart -->
+        <section class="mid-grid" aria-label="Alerts and density trend">
+            <article class="card alerts-card">
+                <div class="card-head">
+                    <h2 class="card-label">Recent alerts</h2>
+                    <span class="card-sublabel">Latest 15</span>
                 </div>
-            </section>
-        </div>
+                <ul id="alerts-list" class="alerts-list" aria-live="polite">
+                    <li class="empty-state">No alerts yet</li>
+                </ul>
+            </article>
+
+            <article class="card chart-card">
+                <div class="card-head">
+                    <h2 class="card-label">Traffic density, last 2 minutes</h2>
+                    <span class="card-sublabel">Smoothed occupancy (0 - 40%)</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="density-chart" aria-label="Traffic density line chart over the last 2 minutes"></canvas>
+                </div>
+            </article>
+        </section>
+
+        <!-- Demo e-challans -->
+        <section id="challans-section" class="card section-card focus-hide" aria-label="Demo e-challans">
+            <div class="section-head">
+                <div>
+                    <h2 class="card-label">Demo e-challans (simulation, no legal value)</h2>
+                    <p class="section-desc">Wrong-way and stopped vehicles are detected by the program (DETECTED). The
+                        other types are triggered with the button (SIMULATED). Plates are sample plates and amounts are
+                        sample amounts.</p>
+                </div>
+                <div class="toolbar">
+                    <label for="violation-select" class="sr-only">Violation type to simulate</label>
+                    <select id="violation-select" class="select-input">
+                        <option value="red_light">Red light</option>
+                        <option value="over_speed">Over-speeding</option>
+                        <option value="no_helmet">No helmet</option>
+                        <option value="seat_belt">No seat belt</option>
+                        <option value="mobile_phone">Mobile phone use</option>
+                    </select>
+                    <button id="sim-viol-btn" type="button" class="btn btn-primary">Simulate violation</button>
+                    <a id="dl-challans" href="/api/export/challans.csv" class="btn btn-secondary">Download challans
+                        (CSV)</a>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Time</th>
+                            <th>Violation</th>
+                            <th>Source</th>
+                            <th>Vehicle</th>
+                            <th>Amount</th>
+                            <th>Files</th>
+                        </tr>
+                    </thead>
+                    <tbody id="challans-tbody">
+                        <tr>
+                            <td colspan="7" class="empty-cell">No demo challans yet. Wait for a detection or press
+                                'Simulate violation'.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- History & Statistics -->
+        <section id="history-section" class="card section-card focus-hide" aria-label="History and statistics">
+            <div class="section-head">
+                <div>
+                    <h2 class="card-label">History and statistics (stored in the database)</h2>
+                    <p id="summary-range" class="section-desc">Aggregated session telemetry and recent stored snapshots.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <a id="dl-stats" href="/api/export/stats.csv" class="btn btn-secondary">Download statistics
+                        (CSV)</a>
+                    <a id="dl-events" href="/api/export/events.csv" class="btn btn-secondary">Download alerts (CSV)</a>
+                </div>
+            </div>
+
+            <div class="stat-tiles">
+                <div class="stat-tile">
+                    <span class="stat-title">Records stored</span>
+                    <span id="sum-samples" class="stat-value tabular-nums">--</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-title">Vehicles counted (all rounds)</span>
+                    <span id="sum-vehicles" class="stat-value tabular-nums">--</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-title">Average road occupancy</span>
+                    <span id="sum-occ" class="stat-value tabular-nums">--</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-title">Most vehicles in view</span>
+                    <span id="sum-peak-view" class="stat-value tabular-nums">--</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-title">Alerts stored</span>
+                    <span id="sum-alerts" class="stat-value tabular-nums">--</span>
+                </div>
+            </div>
+
+            <div class="share-block">
+                <div class="share-bar" role="img" aria-label="Density level distribution bar">
+                    <div id="share-low-bar" class="share-seg seg-low"></div>
+                    <div id="share-med-bar" class="share-seg seg-med"></div>
+                    <div id="share-high-bar" class="share-seg seg-high"></div>
+                </div>
+                <div class="share-legend tabular-nums">
+                    <span class="legend-item"><span class="dot dot-green" aria-hidden="true"></span><span
+                            id="share-low-txt">Low: 0% of the time</span></span>
+                    <span class="legend-item"><span class="dot dot-amber" aria-hidden="true"></span><span
+                            id="share-med-txt">Medium: 0% of the time</span></span>
+                    <span class="legend-item"><span class="dot dot-red" aria-hidden="true"></span><span
+                            id="share-high-txt">High: 0% of the time</span></span>
+                </div>
+            </div>
+
+            <h3 class="sub-heading">Latest stored records</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>In view</th>
+                            <th>Counted</th>
+                            <th>Density</th>
+                            <th>Signal</th>
+                            <th>Emergency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-cell">No stored records yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
-    <footer>PBL project - built with Python, YOLO, OpenCV and Flask</footer>
-    <script src="/js/dashboard.js"></script>
+    <footer class="footer">
+        <span>PBL project - built with Python, YOLO, OpenCV and Flask</span>
+        <span class="shortcut-hint">Shortcuts: E / V / F</span>
+    </footer>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 </body>
 
 </html>
