@@ -31,6 +31,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     assert demo.pick_vehicle(detections, "seat_belt")["id"] == 1       # a seat belt fits a car
     assert demo.pick_vehicle([det(None, "car", (0, 0, 9, 9))], "over_speed") is None
     assert demo.pick_vehicle([], "over_speed") is None
+    assert demo.pick_vehicle([det(3, "bus", (0, 0, 300, 400))], "no_helmet") is None    # no motorcycle in view
+    assert demo.pick_vehicle([det(3, "bus", (0, 0, 300, 400))], "seat_belt") is None    # no car in view
     assert set(SIMULATED_TYPES) <= set(TITLES)
 
     # ---- one demo challan: database row, evidence picture, PDF ----

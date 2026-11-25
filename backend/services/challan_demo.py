@@ -130,10 +130,14 @@ class ChallanDemo:
 
     @staticmethod
     def pick_vehicle(detections, kind):
-        """The tracked vehicle (with an ID) that fits this violation best: the biggest box."""
+        """The tracked vehicle (with an ID) that fits this violation: the biggest box of a fitting type.
+
+        For types with a preferred vehicle (helmet -> motorcycle ...) nothing is returned when no such
+        vehicle is in view, so a demo challan is never made for a wrong vehicle type.
+        """
         tracked = [d for d in detections if d["id"] is not None]
-        preferred = [d for d in tracked if d["label"] in PREFERRED.get(kind, ())]
-        pool = preferred or tracked
+        wanted = PREFERRED.get(kind)
+        pool = [d for d in tracked if d["label"] in wanted] if wanted else tracked
         if not pool:
             return None
         return max(pool, key=lambda d: (d["bbox"][2] - d["bbox"][0]) * (d["bbox"][3] - d["bbox"][1]))

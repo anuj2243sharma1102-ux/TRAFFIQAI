@@ -29,7 +29,7 @@ These are the known limits of the system, measured or observed during testing.
   status to High.
 - Density thresholds (Low < 13%, High >= 20%) were chosen on this clip only.
 - The signal controller is a simulation. It is not connected to a real traffic light,
-- The status follows the occupancy with a delay of about 1 s (smoothing plus hold time), so it can lag behind a sudden change. In a check of 12 moments by one person, the program matched exactly in 8 and within one level in 11.
+- The status follows the occupancy with a delay of about 1 s of video time (smoothing plus hold time; about 10 s on screen at 3 FPS), so it can lag behind a sudden change. In a check of 12 moments by one person, the program matched exactly in 8 and within one level in 11.
 - A large bus seen from above may not be boxed until its rear becomes visible, so the occupancy can be too low when a bus enters the region of interest.
   so red-light violation checking is switched off.
   “Changing the detector settings (960/0.35 to 1280/0.25) moved the share of Low frames from 36% to 23% although the median occupancy hardly changed; frames near a threshold change status easily.”

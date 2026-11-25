@@ -291,7 +291,7 @@ class TrafficPipeline:
                     kind = self._sim_requests.popleft()
                     vehicle = self._challans.pick_vehicle(detections, kind)
                     if vehicle is None:
-                        self._add_event(video_time, "info", "Demo violation skipped: no tracked vehicle in view")
+                        self._add_event(video_time, "info", f"Demo violation skipped: no suitable vehicle in view for '{CHALLAN_TITLES[kind]}' - try again in a moment")
                         continue
                     ev = {"type": kind, "id": vehicle["id"], "label": vehicle["label"],
                           "time": round(video_time, 1), "bbox": vehicle["bbox"]}

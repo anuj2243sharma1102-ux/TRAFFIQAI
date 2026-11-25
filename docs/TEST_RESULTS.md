@@ -92,7 +92,7 @@ Exact match: 8 of 12 (67%). Within one level: 11 of 12 (92%).
 Observations:
 
 - The program's status follows the occupancy with a delay: occupancy is smoothed and a new
-  status must last 30 frames (1 s) before it is shown. In pictures 1 and 3 the status is
+  status must last 30 frames (1 s of video time, about 10 s on screen at 3 FPS) before it is shown. In pictures 1 and 3 the status is
   Medium although the occupancy is below the 13% threshold, probably because of this delay
   and the state at the start of the video.
 - Picture 9 (22.9%) lies close to the 20% threshold.
