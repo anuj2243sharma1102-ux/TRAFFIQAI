@@ -25,9 +25,26 @@ It runs on a normal laptop CPU.
 
 ## Screenshots
 
-![Dashboard](docs/images/dashboard.png)
-![Demo e-challans and history](docs/images/challans_and_history.png)
-![Sample challan PDF](docs/images/sample_challan.png)
+![Dashboard overview](docs/images/01-dashboard-overview.png)
+*Live dashboard: annotated camera feed, vehicle counts, traffic density, signal, emergency and violations.*
+
+![Density chart and alerts](docs/images/02-density-chart-alerts.png)
+*Recent alerts and the smoothed density of the last 2 minutes.*
+
+![Demo e-challans](docs/images/03-challans-table.png)
+*Demo e-challans, marked DETECTED or SIMULATED.*
+
+![History and statistics](docs/images/04-history-stats.png)
+*Stored history, statistics and the share of Low / Medium / High time.*
+
+![Emergency priority](docs/images/05-emergency-priority.png)
+*Emergency vehicle active: signal priority banner.*
+
+![Focus mode](docs/images/06-focus-mode.png)
+*Focus mode for presentations (key F).*
+
+![Sample challan PDF](docs/images/07-challan-pdf.png)
+*Sample demo challan PDF with DEMO watermark.*
 
 ## Results (measured on the 32 s test clip `cctv.mp4`)
 
