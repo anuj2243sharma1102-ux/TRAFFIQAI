@@ -26,25 +26,25 @@ It runs on a normal laptop CPU.
 ## Screenshots
 
 ![Dashboard overview](docs/images/01-dashboard-overview.png)
-*Live dashboard: annotated camera feed, vehicle counts, traffic density, signal, emergency and violations.*
+_Live dashboard: annotated camera feed, vehicle counts, traffic density, signal, emergency and violations._
 
 ![Density chart and alerts](docs/images/02-density-chart-alerts.png)
-*Recent alerts and the smoothed density of the last 2 minutes.*
+_Recent alerts and the smoothed density of the last 2 minutes._
 
 ![Demo e-challans](docs/images/03-challans-table.png)
-*Demo e-challans, marked DETECTED or SIMULATED.*
+_Demo e-challans, marked DETECTED or SIMULATED._
 
 ![History and statistics](docs/images/04-history-stats.png)
-*Stored history, statistics and the share of Low / Medium / High time.*
+_Stored history, statistics and the share of Low / Medium / High time._
 
 ![Emergency priority](docs/images/05-emergency-priority.png)
-*Emergency vehicle active: signal priority banner.*
+_Emergency vehicle active: signal priority banner._
 
 ![Focus mode](docs/images/06-focus-mode.png)
-*Focus mode for presentations (key F).*
+_Focus mode for presentations (key F)._
 
 ![Sample challan PDF](docs/images/07-challan-pdf.png)
-*Sample demo challan PDF with DEMO watermark.*
+_Sample demo challan PDF with DEMO watermark._
 
 ## Results (measured on the 32 s test clip `cctv.mp4`)
 
@@ -54,7 +54,7 @@ It runs on a normal laptop CPU.
 | Traffic density, check by eye on 12 moments    | 8 of 12 exact, 11 of 12 within one level                                   |
 | Emergency vehicles (held-out part of the clip) | convoy flagged in 212 of 216 frames, 0 false alarms in 955 normal frames   |
 | Vehicle type classifier                        | 94% on 109 held-out crops (truck and taxi are weak)                        |
-| Automatic tests                                | 6 test files, 83 assert statements, all pass                               |
+| Automatic tests                                | 6 test files, 85 assert statements, all pass                               |
 | Speed (CPU only)                               | about 3 FPS, roughly 10 times slower than real time                        |
 
 The counting numbers come from the same clip that was used for tuning, so they are not an
@@ -91,8 +91,8 @@ pip install -r requirements.txt
 
 1. Put a fixed-camera traffic video at `videos\cctv.mp4` (or change `VIDEO_SOURCE` in `config.py`).
    Videos are not included in this repository.
-2. 2. `emergency2.pt` and `vehicle_type.pt` (trained for this project) are included in `models\`.
-      Download `yolov8n.pt` from Ultralytics and put it in `models\` as well.
+2. `emergency2.pt` and `vehicle_type.pt` (trained for this project) are included in `models\`.
+   Download `yolov8n.pt` from Ultralytics and put it in `models\` as well.
 3. Check the setup: `python tests\check_system.py`
 
 ## Run
@@ -103,6 +103,12 @@ python app.py
 
 Open http://127.0.0.1:5000 in the browser. The video plays slower than real time because
 every frame is analysed on the CPU.
+
+## Dashboard controls
+
+- Keyboard shortcuts: `E` simulate or clear an emergency vehicle, `V` simulate a violation, `F` focus mode.
+- Preview without the backend (mock data): run `python -m http.server 8000 --directory frontend`
+  and open http://localhost:8000/index.html?mock=1
 
 ## Tests
 
